@@ -1,0 +1,41 @@
+# Production compose for Ubuntu / AWS EC2.
+# Usage:
+#   cp .env.example .env   # edit as needed
+#   docker compose -f docker-compose.prod.yml up -d --build
+
+services:
+  qa-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qa-agent-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: /app
+      QA_HEADLESS: "true"
+      QA_DATABASE_PATH: /var/lib/qcbot/qa_agent.db
+    volumes:
+      - qa-reports:/app/backend/reports
+      - qa-screenshots:/app/backend/screenshots
+      - qa-evidence:/app/backend/evidence
+      - qa-temp-repos:/app/backend/temp_repos
+      - qa-db:/var/lib/qcbot
+    shm_size: "1gb"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  qa-reports:
+  qa-screenshots:
+  qa-evidence:
+  qa-temp-repos:
+  qa-db:

@@ -1,0 +1,20 @@
+services:
+  qa-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qa-agent-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app
+      - QA_NAV_TIMEOUT_MS=60000
+      - QA_PASS_TIMEOUT_SECONDS=15
+      - QA_HEADLESS=true
+    volumes:
+      - ./backend:/app/backend
+      - ./backend/reports:/app/backend/reports
+      - ./backend/screenshots:/app/backend/screenshots
+      - ./backend/evidence:/app/backend/evidence
+      - ./backend/qa_agent.db:/app/backend/qa_agent.db

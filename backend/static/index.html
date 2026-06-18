@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QA Agent</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">QA</div>
+        <div>
+          <h1>QA Agent</h1>
+          <p>Autonomous website &amp; repository testing</p>
+        </div>
+      </div>
+      <div class="status-pills" id="statusPills">
+        <span class="pill" id="pillBrowser">Browser …</span>
+        <span class="pill" id="pillGit">Git …</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel card">
+        <div class="tabs">
+          <button class="tab active" data-tab="url">Test URL</button>
+          <button class="tab" data-tab="github">Test GitHub Repo</button>
+        </div>
+
+        <div class="tab-panel active" id="panel-url">
+          <label for="urlInput">Website URL</label>
+          <input id="urlInput" type="url" placeholder="https://example.com" value="https://example.com" />
+          <p class="hint">Crawls the site, runs accessibility, layout, network &amp; console checks.</p>
+        </div>
+
+        <div class="tab-panel" id="panel-github">
+          <label for="repoInput">GitHub Repository URL</label>
+          <input id="repoInput" type="url" placeholder="https://github.com/username/repo" />
+          <p class="hint">Clones the repo, runs static analysis, attributes issues to source files, and tests the deploy URL if <code>homepage</code> is set in package.json.</p>
+        </div>
+
+        <button class="btn-primary" id="runBtn">
+          <span class="btn-label">Run QA Test</span>
+          <span class="spinner hidden" id="spinner"></span>
+        </button>
+
+        <div class="progress hidden" id="progress">
+          <div class="progress-bar" id="progressBar"></div>
+          <p id="progressText">Starting test run…</p>
+        </div>
+
+        <div class="result hidden" id="result">
+          <div class="result-header">
+            <h2>Test Complete</h2>
+            <span class="status-badge" id="resultStatus">completed</span>
+          </div>
+          <p class="target" id="resultTarget"></p>
+          <div class="metrics" id="metrics"></div>
+          <div class="actions">
+            <a class="btn-secondary" id="openHtml" href="#" target="_blank">Open HTML Report</a>
+            <a class="btn-secondary" id="openJson" href="#" target="_blank">View JSON</a>
+            <button class="btn-ghost" id="copyId">Copy Report ID</button>
+          </div>
+        </div>
+
+        <div class="error hidden" id="errorBox"></div>
+      </section>
+
+      <aside class="panel card">
+        <h2>Recent Runs</h2>
+        <div class="runs-list" id="runsList">
+          <p class="muted">Loading…</p>
+        </div>
+        <button class="btn-ghost full" id="refreshRuns">Refresh</button>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      Deterministic, offline QA — no AI APIs. <a href="/docs" target="_blank">API docs</a>
+    </footer>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

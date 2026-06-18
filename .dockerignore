@@ -1,0 +1,35 @@
+# Keep image lean for Ubuntu/AWS builds
+.git
+.gitignore
+.github
+
+# Python
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+htmlcov
+.coverage
+
+# Frontend dev tree (built assets live in backend/static/workspace)
+frontend/node_modules
+frontend/dist
+
+# Runtime data — mounted as volumes in production
+backend/reports
+backend/screenshots
+backend/evidence
+backend/temp_repos
+backend/qa_agent.db
+backend/qa_agent.db-*
+
+# Docs (excluded from image to save space; not needed at runtime)
+DEPLOY.md
+ARCHITECTURE.md
+DATA_FLOW.md
+MODULE_GUIDE.md
+BROWSER_STRATEGY_TODO.md
+DETECTOR_COVERAGE_REPORT.md
+tests/

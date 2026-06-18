@@ -1,0 +1,8 @@
+[tool.pytest.ini_options]
+# Tests are written as plain functions; disable class-based collection so that
+# production classes such as TestingAgent are never mistaken for test classes.
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+python_classes = ["*Tests"]
+addopts = "-q"
+testpaths = ["tests"]

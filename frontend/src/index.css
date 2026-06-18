@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-on-background font-sans antialiased;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-[rgba(15,15,15,0.7)] backdrop-blur-[10px] border border-white/[0.08];
+  }
+  .glass-panel {
+    @apply bg-[rgba(15,15,15,0.7)] backdrop-blur-[10px] border border-white/[0.08];
+  }
+  .label-caps {
+    @apply font-label text-[11px] leading-4 tracking-[0.08em] font-semibold uppercase;
+  }
+  .electric-glow {
+    box-shadow: 0 0 12px rgba(255, 83, 87, 0.3);
+  }
+  .scan-line {
+    @apply absolute inset-x-0 h-0.5 z-20;
+    background: linear-gradient(90deg, transparent, #ff5357, transparent);
+    animation: scan 3s linear infinite;
+  }
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: #0d0e0f;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #333535;
+    border-radius: 10px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #ffb3af;
+  }
+}
+
+@keyframes scan {
+  0% {
+    top: 0%;
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}

@@ -1,0 +1,96 @@
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+pip-log.txt
+pip-delete-this-directory.txt
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.coverage.*
+.hypothesis/
+
+# ---------------------------------------------------------------------------
+# Node / frontend (build output is committed under backend/static/workspace)
+# ---------------------------------------------------------------------------
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ---------------------------------------------------------------------------
+# QA Agent runtime artefacts (never commit scan output)
+# ---------------------------------------------------------------------------
+backend/reports/*
+!backend/reports/.gitkeep
+
+backend/screenshots/*
+!backend/screenshots/.gitkeep
+
+backend/evidence/*
+!backend/evidence/.gitkeep
+
+backend/temp_repos/*
+!backend/temp_repos/.gitkeep
+
+backend/qa_agent.db
+backend/qa_agent.db-*
+*.sqlite
+*.sqlite3
+
+# Optional vendored axe (large; install on server — see backend/vendor/README.md)
+backend/vendor/axe.min.js
+
+# ---------------------------------------------------------------------------
+# Secrets & local env (use .env on server, never commit)
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# ---------------------------------------------------------------------------
+# Testing / IDE / OS
+# ---------------------------------------------------------------------------
+.pytest_cache/
+.tox/
+.nox/
+*.log
+*.tmp
+*.swp
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.code-workspace
+.cursor/
+
+# ---------------------------------------------------------------------------
+# Playwright / browser caches (local dev only)
+# ---------------------------------------------------------------------------
+playwright-report/
+test-results/
+.playwright/
+
+# ---------------------------------------------------------------------------
+# Docker local overrides
+# ---------------------------------------------------------------------------
+docker-compose.override.yml

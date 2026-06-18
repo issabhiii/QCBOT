@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QA Agent Report &mdash; {{ report.target }}</title>
+<style>
+  :root {
+    --bg: #0f1419; --panel: #1a2129; --panel2: #222b35; --text: #e6edf3;
+    --muted: #9aa7b4; --border: #2c3742; --accent: #4f9cf9;
+  }
+  * { box-sizing: border-box; }
+  html, body { overflow-x: hidden; max-width: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         line-height: 1.45; font-size: 14px; }
+  header { padding: 24px 32px; background: linear-gradient(135deg, #14304f, #0f1419);
+           border-bottom: 1px solid var(--border); }
+  header h1 { margin: 0 0 4px; font-size: 22px; }
+  header .target { color: var(--accent); font-weight: 600; word-break: break-all; }
+  header .meta { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  main { padding: 24px 32px; max-width: 960px; margin: 0 auto; width: 100%; }
+  .section { margin-bottom: 28px; page-break-inside: avoid; }
+  .section-title { font-size: 16px; margin: 0 0 12px; padding-bottom: 6px;
+                   border-bottom: 1px solid var(--border); font-weight: 600; }
+  .page-break { page-break-before: always; margin-top: 32px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .card .num { font-size: 24px; font-weight: 700; line-height: 1.1; }
+  .card .lbl { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  .ship-banner { padding: 12px 16px; border-radius: 8px; margin-bottom: 14px; font-size: 14px; font-weight: 600; }
+  .ship-ready { background: #1b4332; border: 1px solid #2d6a4f; color: #95d5b2; }
+  .ship-blocked { background: #3d1f1f; border: 1px solid #7f1d1d; color: #fecaca; }
+  .finding-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+                  padding: 14px; margin-bottom: 10px; max-width: 100%; overflow: hidden; }
+  .finding-card h3 { margin: 0 0 6px; font-size: 14px; word-break: break-word; }
+  .finding-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px;
+          font-weight: 700; color: #fff; white-space: nowrap; }
+  .tag { display: inline-block; padding: 2px 7px; border-radius: 5px; background: var(--panel2);
+         color: var(--muted); font-size: 10px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .fix-box { background: var(--panel2); border-radius: 6px; padding: 8px 10px; margin-top: 8px; font-size: 12px; }
+  .fix-box strong { color: var(--accent); font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
+  .fix-box p, .fix-box pre { margin: 4px 0 0; white-space: pre-wrap; word-break: break-word; font-size: 12px; }
+  .shot { margin-top: 8px; max-width: 100%; }
+  .shot img { display: block; max-width: 100%; width: auto; height: auto;
+              max-height: 500px; object-fit: contain; border: 1px solid var(--border);
+              border-radius: 6px; }
+  details { margin-top: 6px; }
+  summary { cursor: pointer; color: var(--accent); font-size: 12px; }
+  .empty { padding: 16px; text-align: center; color: var(--muted); background: var(--panel);
+           border-radius: 8px; border: 1px dashed var(--border); font-size: 13px; }
+  .score-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  .score-table th, .score-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  .score-table th { color: var(--muted); font-size: 10px; text-transform: uppercase; }
+  .page-list { margin: 4px 0 0; padding-left: 16px; font-size: 12px; color: var(--muted); }
+  .page-list li { margin-bottom: 2px; word-break: break-all; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } main { padding: 16px; } }
+  @media print {
+    body { background: #fff; color: #111; }
+    .section { page-break-inside: avoid; }
+    .page-break { page-break-before: always; }
+    .finding-card { border-color: #ccc; }
+    .shot img { max-height: 400px; }
+  }
+  footer { padding: 16px 32px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+{% set rv = report_view %}
+{% set exec = rv.exec %}
+
+<header>
+  <h1>QA Agent Report</h1>
+  <div>Target: <span class="target">{{ report.target }}</span></div>
+  <div class="meta">
+    {{ report.mode.value | upper }} &bull; {{ report.status.value | upper }} &bull;
+    {{ report.report_id }} &bull; {{ report.completed_at or report.created_at }}
+  </div>
+</header>
+
+<main>
+    {% if report.ai_review %}
+  <section class="section">
+    <h2 class="section-title">AI Review</h2>
+    {% if report.ai_review.status in ['failed', 'unavailable', 'model_missing'] %}
+    <div class="ship-banner ship-blocked" style="font-weight:500">
+      AI review unavailable: {{ report.ai_review.error or report.ai_review.status }}
+    </div>
+    {% endif %}
+    <p class="muted">
+      Status: {{ report.ai_review.status | upper }} &bull;
+      Reviewed: {{ report.ai_review.findings_reviewed or 0 }} &bull;
+      Verified real: {{ report.ai_review.real or 0 }}
+    </p>
+  </section>
+  {% endif %}
+
+  {# PAGE 1 — Executive Summary #}
+  <section class="section">
+    <h2 class="section-title">Executive Summary</h2>
+    <div class="ship-banner {{ 'ship-ready' if exec.get('can_ship') else 'ship-blocked' }}">
+      {{ exec.get('release_recommendation', exec.get('ship_verdict', 'Review required')) }}
+    </div>
+    {% if exec.get('recommendation_rationale') %}
+    <p class="muted">{{ exec.recommendation_rationale }}</p>
+    {% endif %}
+    <div class="cards">
+      <div class="card"><div class="num" style="color:#b00020">{{ exec.get('critical_defects', 0) }}</div><div class="lbl">Critical</div></div>
+      <div class="card"><div class="num" style="color:#e65100">{{ exec.get('high_priority_defects', 0) }}</div><div class="lbl">High</div></div>
+      <div class="card"><div class="num" style="color:#f9a825">{{ exec.get('medium_defects', 0) }}</div><div class="lbl">Medium</div></div>
+      <div class="card"><div class="num">{{ exec.get('production_defects', 0) }}</div><div class="lbl">Production Defects</div></div>
+      <div class="card"><div class="num" style="color:var(--muted)">{{ exec.get('accessibility_findings', 0) }}</div><div class="lbl">A11y (separate)</div></div>
+    </div>
+    {% if summary.suppressed_duplicates %}
+    <p class="muted" style="margin-top:10px">{{ summary.suppressed_duplicates }} duplicate observations collapsed from {{ summary.raw_observations }} raw scans.</p>
+    {% endif %}
+    <p class="muted">Pages tested: {{ summary.pages_tested }} &bull; Production defects: {{ rv.total_production }}</p>
+  </section>
+
+  {# Release Recommendation #}
+  <section class="section page-break">
+    <h2 class="section-title">Release Recommendation</h2>
+    <p class="muted">Accessibility and developer appendix items do not affect this recommendation.</p>
+    <div class="cards">
+      <div class="card"><div class="num" style="font-size:18px">{{ exec.get('release_recommendation', '—') }}</div><div class="lbl">Verdict</div></div>
+      <div class="card"><div class="num">{{ summary.pages_tested }}</div><div class="lbl">Pages Tested</div></div>
+      <div class="card"><div class="num">{{ exec.get('estimated_fix_effort', 'unknown') | title }}</div><div class="lbl">Fix Effort</div></div>
+    </div>
+  <div class="cards">
+    {% for cat, count in (rv.category_counts or {}).items() %}
+    <div class="card"><div class="num" style="font-size:18px">{{ count }}</div><div class="lbl">{{ cat | replace('_',' ') | title }}</div></div>
+    {% endfor %}
+  </div>
+  </section>
+
+  {# PAGE 3 — Critical + High #}
+  <section class="section page-break">
+    <h2 class="section-title">Critical &amp; High Findings ({{ rv.critical_high | length }}{% if rv.truncated.critical_high %}+{% endif %})</h2>
+    {% if rv.critical_high %}
+    {% for item in rv.critical_high %}
+    {% set f = item.finding %}
+    <article class="finding-card">
+      <div class="finding-meta">
+        <span class="pill" style="background:{{ f.severity.value | sev_color }}">{{ f.severity.value }}</span>
+        <span class="tag">{{ (f.evidence.issue_category if f.evidence else '') or f.type.value }}</span>
+      </div>
+      <h3>{{ f.title }}</h3>
+      <p class="muted">{{ f.description }}</p>
+      {% if item.page_details %}
+      <details open><summary>Affected pages ({{ item.page_details | length }})</summary>
+        <ul class="page-list">{% for p in item.page_details %}<li>{{ p }}</li>{% endfor %}</ul>
+      </details>
+      {% elif item.affected_pages | length > 1 %}
+      <details><summary>Affected pages ({{ item.affected_pages | length }})</summary>
+        <ul class="page-list">{% for p in item.affected_pages %}<li>{{ p }}</li>{% endfor %}</ul>
+      </details>
+      {% endif %}
+      {% if f.root_cause %}<div class="fix-box"><strong>Root cause</strong><pre>{{ f.root_cause }}</pre></div>{% endif %}
+      {% if item.screenshot %}<div class="shot"><img src="/screenshots/{{ item.screenshot }}" alt="evidence" loading="lazy" /></div>{% endif %}
+      {% if f.suggested_fix or f.recommendation %}<div class="fix-box"><strong>Suggested fix</strong><p>{{ f.suggested_fix or f.recommendation }}</p></div>{% endif %}
+      {% if f.ai_verdict == 'real' %}<span class="tag" style="background:#1b4332;color:#95d5b2">Verified real</span>{% endif %}
+      {% if f.improved_fix %}<div class="fix-box"><strong>AI-improved fix</strong><p>{{ f.improved_fix }}</p></div>{% endif %}
+    </article>
+    {% endfor %}
+    {% else %}
+    <div class="empty">No critical or high severity production defects.</div>
+    {% endif %}
+  </section>
+
+  {# MEDIUM #}
+  <section class="section page-break">
+    <h2 class="section-title">Medium Findings ({{ rv.medium | length }}{% if rv.truncated.medium %}+{% endif %})</h2>
+    {% if rv.medium %}
+    {% for item in rv.medium %}
+    {% set f = item.finding %}
+    <details class="finding-card">
+      <summary><span class="pill" style="background:{{ f.severity.value | sev_color }}">{{ f.severity.value }}</span> {{ f.title }}</summary>
+      <p class="muted">{{ f.description }}</p>
+      {% if f.root_cause %}<div class="fix-box"><strong>Root cause</strong><pre>{{ f.root_cause }}</pre></div>{% endif %}
+      {% if item.screenshot %}<div class="shot"><img src="/screenshots/{{ item.screenshot }}" alt="evidence" loading="lazy" /></div>{% endif %}
+      {% if f.suggested_fix or f.recommendation %}<div class="fix-box"><strong>Fix</strong><p>{{ f.suggested_fix or f.recommendation }}</p></div>{% endif %}
+    </details>
+    {% endfor %}
+    {% else %}
+    <div class="empty">No medium severity defects.</div>
+    {% endif %}
+  </section>
+
+  {# RESPONSIVE #}
+  <section class="section page-break">
+    <h2 class="section-title">Responsive Issues</h2>
+    {% if rv.responsive %}
+    {% for f in rv.responsive %}
+    <details class="finding-card">
+      <summary>{{ f.title }} <span class="tag">{{ f.severity }}</span></summary>
+      <p class="muted">{{ f.description }}</p>
+      {% if f.affected_page_details %}<ul class="page-list">{% for p in f.affected_page_details %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
+      {% if f.root_cause %}<div class="fix-box"><strong>Root cause</strong><pre>{{ f.root_cause }}</pre></div>{% endif %}
+    </details>
+    {% endfor %}
+    {% else %}
+    <div class="empty">No responsive layout issues in production defects.</div>
+    {% endif %}
+  </section>
+
+  {# FUNCTIONAL #}
+  <section class="section">
+    <h2 class="section-title">Functional Issues</h2>
+    {% if rv.functional %}
+    {% for f in rv.functional %}
+    <details class="finding-card">
+      <summary>{{ f.title }} <span class="tag">{{ f.severity }}</span></summary>
+      <p class="muted">{{ f.description }}</p>
+      {% if f.root_cause %}<div class="fix-box"><strong>Root cause</strong><pre>{{ f.root_cause }}</pre></div>{% endif %}
+    </details>
+    {% endfor %}
+    {% else %}
+    <div class="empty">No functional defects detected.</div>
+    {% endif %}
+  </section>
+
+  {# PERFORMANCE #}
+  <section class="section page-break">
+    <h2 class="section-title">Performance Issues</h2>
+    {% if rv.performance %}
+    {% for f in rv.performance %}
+    <div class="finding-card"><h3>{{ f.title }}</h3><p class="muted">{{ f.description }}</p></div>
+    {% endfor %}
+    {% elif report.lighthouse_results %}
+    <p class="muted">See Lighthouse results in JSON export. {{ report.lighthouse_results | length }} audit(s) run.</p>
+    {% else %}
+    <div class="empty">No performance issues flagged.</div>
+    {% endif %}
+  </section>
+
+  {# ACCESSIBILITY — separate from readiness #}
+  <section class="section page-break">
+    <h2 class="section-title">Accessibility Summary</h2>
+    <p class="muted">WCAG findings reported separately — not included in readiness score.</p>
+    {% if rv.a11y_summary %}
+    <div class="cards" style="margin-bottom:12px">
+      {% for impact, count in (rv.a11y_summary.by_impact or {}).items() %}
+      <div class="card"><div class="num" style="font-size:16px">{{ count }}</div><div class="lbl">{{ impact }}</div></div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if rv.accessibility %}
+    {% for f in rv.accessibility[:15] %}
+    <details class="finding-card">
+      <summary>{{ f.title }} <span class="tag">{{ f.severity }}</span></summary>
+      <p class="muted">{{ f.description }}</p>
+      {% if f.occurrences and f.occurrences > 1 %}<p class="muted">Occurrences: {{ f.occurrences }}</p>{% endif %}
+    </details>
+    {% endfor %}
+    {% if rv.accessibility | length > 15 %}
+    <p class="muted">{{ rv.accessibility | length - 15 }} more accessibility findings in JSON export.</p>
+    {% endif %}
+    {% else %}
+    <div class="empty">No accessibility issues detected.</div>
+    {% endif %}
+  </section>
+
+  {# Developer Appendix #}
+  {% set appendix = (summary.qc_sections.developer_appendix if summary.qc_sections else {}) or {} %}
+  {% if appendix.get('items') %}
+  <section class="section page-break">
+    <h2 class="section-title">Developer Appendix</h2>
+    <p class="muted">Implementation details — not counted in release recommendation.</p>
+    {% for f in appendix.items[:20] %}
+    <details class="finding-card">
+      <summary>{{ f.title if f.title is defined else f.get('title') }}</summary>
+      <p class="muted">{{ f.description if f.description is defined else f.get('description', '') }}</p>
+    </details>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {# APPENDIX #}
+  <section class="section page-break">
+    <h2 class="section-title">Appendix — Evidence</h2>
+    <p class="muted">Localized screenshots with element highlights. Full-page captures omitted unless no bbox available.</p>
+    {% if rv.appendix %}
+    {% for item in rv.appendix %}
+    {% set f = item.finding %}
+    <details class="finding-card">
+      <summary>{{ f.severity.value }} &bull; {{ f.title }}</summary>
+      {% if item.screenshot %}
+      <div class="shot"><img src="/screenshots/{{ item.screenshot }}" alt="evidence" loading="lazy" /></div>
+      {% else %}
+      <p class="muted">DOM-only evidence (no screenshot).</p>
+      {% endif %}
+      {% if f.selector %}<p class="muted">Selector: <code>{{ f.selector }}</code></p>{% endif %}
+    </details>
+    {% endfor %}
+    {% else %}
+    <div class="empty">No evidence attachments.</div>
+    {% endif %}
+  </section>
+</main>
+
+<footer>Generated by QA Agent &mdash; deterministic QA automation.</footer>
+</body>
+</html>
